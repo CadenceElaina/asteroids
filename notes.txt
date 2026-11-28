@@ -1,0 +1,49 @@
+delta Δ
+in game dev we use "delta time" to represent the amount of time that has passed since the last frame was drawn. Decouples the game speed from the speed its being drawn to the screen.
+
+https://www.pygame.org/docs/ref/sprite.html#pygame.sprite.Group
+pygame.sprite.Group
+- A container class to hold and manage multiple Sprite objects.
+Group(*sprites) -> Group
+.copy, .add, .remove, .has, .draw, .clear, .empty
+my_group = pygame.sprite.Group()
+
+# Add all future instances of a Player class to two different groups (group_a and group_b):
+# Player is the name of the class, not an instance of it
+# This must be done before any Player objects are created
+Player.containers = (group_a, group_b)
+
+
+y
+|
+|
+| 1uv j  | y direction
+|
+o--------------------x
+|   1uv i | x direction
+| 1uv k | z-direction
+|
+|
+z
+
+given vector
+a-> = 2i + j + 2k
+x-direction a = 2
+y-direction b = 1
+z-direction c = 2
+
+a = |a| = sqrt(2^2 + 1^2 + 2^2) = sqrt(9) = 3
+
+a-> = (2i + j + 2k) / 3 ***required unit vector***
+
+<- (negative vals) up (-) down + right +
+    | -1
+    |
+ 1--0--1---2
+    |
+    | 1
+
+    1. draw a vector from 0,0 -> 0,1
+    2. rotate sideways
+    3. adjust the speed
+    4. move the player
