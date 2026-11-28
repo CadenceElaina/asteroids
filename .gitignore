@@ -8,3 +8,7 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Game logs written by logger.py on every run
+game_state.jsonl
+game_events.jsonl
