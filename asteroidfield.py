@@ -35,17 +35,14 @@ class AsteroidField(pygame.sprite.Sprite):
     ]
 
     def __init__(self) -> None:
-        # Reads the class attribute set in main.py (AsteroidField.containers) and adds
-        # this field to those groups, so the game loop's updatable.update(dt) reaches it.
+        # joins the groups set in main.py (AsteroidField.containers)
         pygame.sprite.Sprite.__init__(self, self.containers)
         self.spawn_timer = 0.0
 
     def spawn(
         self, radius: float, position: pygame.Vector2, velocity: pygame.Vector2
     ) -> None:
-        # Asteroid.containers was set in main.py, so this new asteroid joins
-        # asteroids, updatable and drawable on creation. The local variable goes away
-        # when spawn() returns, but the groups keep the asteroid alive.
+        # joins Asteroid.containers on creation; the groups keep it alive after spawn() returns
         asteroid = Asteroid(position.x, position.y, radius)
         asteroid.velocity = velocity
 
