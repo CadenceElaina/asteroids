@@ -1,3 +1,9 @@
+Collision Detection
+Collision between 2 circles
+1. Calculate the distance between the center of the two circles
+2. Calculate the radius of each circle: r1 and r2
+3. if distance is less than or equal to r1+r2 the circles are colliding if not they arent
+
 delta Δ
 in game dev we use "delta time" to represent the amount of time that has passed since the last frame was drawn. Decouples the game speed from the speed its being drawn to the screen.
 
@@ -6,12 +12,19 @@ pygame.sprite.Group
 - A container class to hold and manage multiple Sprite objects.
 Group(*sprites) -> Group
 .copy, .add, .remove, .has, .draw, .clear, .empty
+
+# create empty group
 my_group = pygame.sprite.Group()
 
 # Add all future instances of a Player class to two different groups (group_a and group_b):
 # Player is the name of the class, not an instance of it
 # This must be done before any Player objects are created
 Player.containers = (group_a, group_b)
+
+# Loop over sprites in a group, just like any other collection in Python, and call a method on each one
+for sprite in group:
+    sprite.update(dt)
+
 
 
 y

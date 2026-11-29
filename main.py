@@ -2,10 +2,11 @@ from constants import *
 from player import *
 from asteroid import *
 from asteroidfield import *
-from logger import log_state
+from logger import log_state, log_event
 
 from datetime import datetime
 import pygame
+import sys
 
 
 
@@ -66,6 +67,13 @@ def main():
         screen.blit(timer_surface, (20,20))
         screen.blit(pos_x_surface, (20,45))
         screen.blit(pos_y_surface, (20,70))
+
+        for a in asteroids:
+            if a.collides_with(a):
+                log_event("player_hit")
+                print("Game over!")
+                sys.exit()
+
 
         pygame.display.flip() #Update the full display Surface to the screen
         dt = clock.tick(60) / 1000
