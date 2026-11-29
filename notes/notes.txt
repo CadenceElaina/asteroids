@@ -1,11 +1,94 @@
+clock.tick(60)
+1. waits if needed, so the loop runs at most 60/fps
+2. returns miliseconds since last tick ~16/17
+Dividing miliseconds by 1000 = seconds
+dt = 0.0167s (DURATION of frame)
+
+frame   dt          time_played += dt
+1       0.0         0.0
+2       0.0167      0.0167
+3       0.0167      0.0333
+...     ...         ...
+61      0.0167      ~1.0s
+
+----------------------------------------------
+
+draw(), groups, containers
+.draw(screen):
+
+CircleShape.draw is an empty placeholder.
+Each subclass overrides it. - defining its own implementation
+Player.draw draws a triangle (pygame.draw.polygon)
+Asteroid.draw draws a circle (pygame.draw.circle)
+
+GROUPS
+pygame.sprite.Group
+- a container of sprites, similar to a set.
+- one object can be in several groups at once
+- each group is a list of "everything I need to do X to"
+
+Player updatable, drawable
+Asteroid updatable, drawable, asteroids
+AsteroidField updatable, invisible
+
+Group.draw() only works for sprites that have .image and .rect attributes.
+
+CONTAINERS
+...
+
+----------------------------------------------
+
+SURFACES, font.render, blit, flip
+A Surface is a rectangle of pixels in memory, like a blank image.
+
+1. screen = pygame.display.set_mode(...) returns the special Surface that becomes the window.
+
+2. font.render("text", True, "white") creates a new separate Surface with the text add on it. True turns on antialiasing (smoothed edges)
+
+3. screen.blit(picture, (x, y)) copies that picture's pixels onto screen, with its top-left corner at (x, y)
+"Blit" = block image transfer
+
+4. pygame.display.flip() shows the finished frame. (No half-drawn frame)
+
+----------------------------------------------
+
+1) updatable.update(dt)
+vs 2) if not game_over: updatable.update(dt)
+
+1) call .update(dt) on every object in this group
+object              | what its update(dt) does
+    Player          |   read KEY PRESSES & roation/movement
+    AsteroidField   |   spawn timer += n & new asteroid/0.8s
+    each Asteroid   |   position +=  velocity * dt
+
+wrapping it in
+    if not game_over:
+skips the call while the game is over. So nothing moves/spawns and the ship cant steer etc.
+
+----------------------------------------------
+
+while main(): pass
+pass does nothing.
+Python requires a while loop to have a body
+why do we need to continuously run main?
+main() -> player dies -> ENTER -> returns True -> loop calls main() again (new game)
+
+       -> Q -> returns False -> loop ends -> program exits
+
+----------------------------------------------
+
 Collision Detection
 Collision between 2 circles
 1. Calculate the distance between the center of the two circles
 2. Calculate the radius of each circle: r1 and r2
 3. if distance is less than or equal to r1+r2 the circles are colliding if not they arent
 
+----------------------------------------------
+
 delta Δ
 in game dev we use "delta time" to represent the amount of time that has passed since the last frame was drawn. Decouples the game speed from the speed its being drawn to the screen.
+
+----------------------------------------------
 
 https://www.pygame.org/docs/ref/sprite.html#pygame.sprite.Group
 pygame.sprite.Group
@@ -25,6 +108,7 @@ Player.containers = (group_a, group_b)
 for sprite in group:
     sprite.update(dt)
 
+----------------------------------------------
 
 
 y
@@ -60,3 +144,5 @@ a-> = (2i + j + 2k) / 3 ***required unit vector***
     2. rotate sideways
     3. adjust the speed
     4. move the player
+
+----------------------------------------------

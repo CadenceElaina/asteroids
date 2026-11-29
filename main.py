@@ -4,11 +4,7 @@ from asteroid import *
 from asteroidfield import *
 from logger import log_state, log_event
 
-from datetime import datetime
 import pygame
-import sys
-
-
 
 def main():
     # add option to display hitbox or not at menu - log high scores / history locally
@@ -36,45 +32,76 @@ def main():
     # runs __init__ astroidfield.py:37-39
     # pygame.sprite.Sprite.__init__(self, self.containers)
 
-    time_played = 0.0
+    play_time_seconds = 0.0
+    game_over = False
+
     print(f"Starting Asteroids with pygame version: {pygame.version.ver}")
     print(f"Screen width: {SCREEN_WIDTH}\nScreen height: {SCREEN_HEIGHT}")
 
+    # GAME LOOP
     while True:
+        # LOGGING & PROGRAM END STATES
         log_state()
         for event in pygame.event.get():
+            # IF I HIT X BUTTON IN WINDOW
             if event.type == pygame.QUIT:
-                return
+                return False
+            # IF GAMES OVER AND WE PRESSED A KEY
+            if game_over and event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_RETURN:
+                    return True # EXIT OUTER FOR LOOP
+                if event.key == pygame.K_q:
+                    return False # END PROGRAM
 
-        time_played += dt
-
+        # TIME AND BACKGROUND
+        play_time_seconds += dt
         screen.fill("black")
         player.draw(screen)
-        updatable.update(dt) # player (keys), field (spawn timer), asteroids (move)
+
+        # HANDLE UPDATABLE AND DRAWABLE GROUPS
+        #updatable.update(dt) # player (keys), field (spawn timer), asteroids (move)
+        #
+        if not game_over:
+            updatable.update(dt)
+
         for d in drawable: # player and asteroids
             d.draw(screen)
 
-        minutes = int(time_played // 60)
-        seconds = int(time_played % 60)
+        # VARIABLES FOR TEXT ON SCREEN
+        minutes = int(play_time_seconds // 60)
+        seconds = int(play_time_seconds % 60)
         player_pos_x = player.position.x
         player_pos_y = player.position.y
+        # score = seconds_played * multiplier(s) + other_score * its_multiplier + ...
+        score = (play_time_seconds * TIME_SCORE_MULTIPLIER ) + (ASTEROIDS_SHOT * ASTEROIDS_SCORE_MULTIPLIER)
 
+        # SURFACES
         timer_surface = font.render(f"{minutes:02d}:{seconds:02d}", True, "white")
         pos_x_surface = font.render(f"X: {player_pos_x:.0f}", True, "white")
         pos_y_surface = font.render(f"Y: {player_pos_y:.0f}", True, "white")
+        game_over_surface = font.render(f"GAME OVER! TIME {minutes:02d}:{seconds:02d} SURVIVED, SCORE: {score:.0f}",
+     True, "white")
+        score_surface = font.render(f"SCORE: {score:.0f}", True, "white")
+        replay_surface = font.render("ENTER to replay, Q to quit.", True, "white")
 
-
+        # SHOW TIMER AND POSITION
         screen.blit(timer_surface, (20,20))
         screen.blit(pos_x_surface, (20,45))
         screen.blit(pos_y_surface, (20,70))
-
+        screen.blit(score_surface, (20,95))
+        # HANDLE COLLISIONS
         for a in asteroids:
-            if a.collides_with(a):
+            if not game_over and player.collides_with(a):
                 log_event("player_hit")
+                game_over = True
                 print("Game over!")
-                sys.exit()
 
+        # HANDLE GAME OVER
+        if game_over:
+            screen.blit(game_over_surface, (400, 250))
+            screen.blit(replay_surface, (400, 290))
 
+        # UPDATE DELTA TIME AND DISPLAY
         pygame.display.flip() #Update the full display Surface to the screen
         dt = clock.tick(60) / 1000
         # tick(framerate=0) -> miliseconds - called once per frame. Computes how many milliseconds have passed since the previous call.
@@ -83,4 +110,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    while main():
+        pass
