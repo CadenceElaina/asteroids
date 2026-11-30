@@ -11,3 +11,14 @@ ASTEROID_MAX_RADIUS = ASTEROID_MIN_RADIUS * ASTEROID_KINDS
 SHOT_RADIUS = 5
 PLAYER_SHOOT_SPEED = 500
 PLAYER_SHOOT_COOLDOWN_SECONDS = 0.3
+
+# TODO
+BOOST_SPEED = PLAYER_SPEED * 1.5 # increase by 50%
+SHEILD = 0 # sheild power up lasts x time
+POINTS_PER_SECOND = 1.275 # points for each second alive
+POINTS_PER_ASTEROID = 1.375 # points per asteroid shot
+
+# COLORS
+CORAL = (240, 140, 120)       # game over text
+EMBER = (200, 70, 40)         # panel border
+DEEP_TEAL = (20, 40, 45)      # panel background
