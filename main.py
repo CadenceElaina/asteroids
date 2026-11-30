@@ -81,6 +81,8 @@ def main():
             for s in shots:
                 if s.collides_with(a):
                     log_event("asteroid_shot")
+                    asteroids_shot += 1
+                    score += POINTS_PER_ASTEROID * score_multiplier # points for the hit, scaled by any active powerup
                     s.kill()
                     # a.kill()
                     a.split() # kill asteroid and split if its Large/Medium sized

@@ -39,7 +39,7 @@ class Player(CircleShape):
 
     def update(self, dt: float) -> None:
         # each update reduce time until player can shoot again
-        self.shoot_timer -= dt # Should this be the min max of 0 and shoot_timer? so it never goes negative?
+        self.shoot_timer -= dt
 
         keys = pygame.key.get_pressed()
          # Is Pygame getting any key presses?
