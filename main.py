@@ -33,7 +33,7 @@ def main():
     asteroid_field = AsteroidField()
 
     # set a class attribute shared by every AsteroidField
-    # runs __init__ game/sprites/asteroidfield.py:37-39
+    # runs __init__ astroidfield.py:37-39
     # pygame.sprite.Sprite.__init__(self, self.containers)
 
     # GAME META DATA
@@ -51,8 +51,7 @@ def main():
         # LOGGING & PROGRAM END STATES
         log_state()
         for event in pygame.event.get():
-            # IF I HIT X BUTTON IN WINDOW
-            if event.type == pygame.QUIT:
+            if event.type == pygame.QUIT: # IF I HIT X BUTTON IN WINDOW
                 return False
             # IF GAMES OVER AND WE PRESSED A KEY
             if game_over and event.type == pygame.KEYDOWN:
@@ -100,12 +99,12 @@ def main():
         timer_surface = font.render(f"{minutes:02d}:{seconds:02d}", True, "white")
         pos_x_surface = font.render(f"X: {player_pos_x:.0f}", True, "white")
         pos_y_surface = font.render(f"Y: {player_pos_y:.0f}", True, "white")
-        game_over_surface = font.render(f"GAME OVER! TIME {minutes:02d}:{seconds:02d} SURVIVED, SCORE: {score:.0f}",
-     True, CORAL)
+        game_over_surface = font.render(f"GAME OVER!", True, CORAL)
+        game_over_time_surface = font.render(f"TIME {minutes:02d}:{seconds:02d} SURVIVED", True, CORAL)
         score_surface = font.render(f"SCORE: {score:.0f}", True, "white")
-        replay_surface = font.render("ENTER to replay, Q to quit.", True, CORAL)
+        replay_surface = font.render("ENTER to replay, Q to quit.", True, "white")
 
-        # SHOW TIMER AND POSITION
+        # SHOW TIMER AND POSITION DURING GAME
         screen.blit(timer_surface, (20,20))
         screen.blit(pos_x_surface, (20,45))
         screen.blit(pos_y_surface, (20,70))
@@ -113,13 +112,22 @@ def main():
 
         # HANDLE GAME OVER
         if game_over:
+            # Panel + border + background
             panel = pygame.Rect(0,0,640,130)
             panel.center = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
             pygame.draw.rect(screen, DEEP_TEAL, panel)
             pygame.draw.rect(screen, EMBER, panel, LINE_WIDTH)
-            game_over_rect = game_over_surface.get_rect(center=(panel.centerx, panel.centery - 20))
-            replay_rect = replay_surface.get_rect(center=(panel.centerx, panel.centery + 20))
+
+            # Text rects
+            game_over_rect = game_over_surface.get_rect(center=(panel.centerx, panel.centery - 45))
+            time_rect = game_over_time_surface.get_rect(center=(panel.centerx,panel.centery-15))
+            score_rect = score_surface.get_rect(center=(panel.centerx, panel.centery + 15))
+            replay_rect = replay_surface.get_rect(center=(panel.centerx, panel.centery + 45))
+
+            # Blits : surface + rect => box+text
             screen.blit(game_over_surface, game_over_rect)
+            screen.blit(game_over_time_surface, time_rect)
+            screen.blit(score_surface, score_rect)
             screen.blit(replay_surface, replay_rect)
 
         # UPDATE DELTA TIME AND DISPLAY
