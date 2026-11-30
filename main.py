@@ -32,8 +32,12 @@ def main():
     # runs __init__ astroidfield.py:37-39
     # pygame.sprite.Sprite.__init__(self, self.containers)
 
+    # GAME META DATA
     play_time_seconds = 0.0
     game_over = False
+    score = 0.0
+    score_multiplier = 1.0
+    asteroids_shot = 0
 
     print(f"Starting Asteroids with pygame version: {pygame.version.ver}")
     print(f"Screen width: {SCREEN_WIDTH}\nScreen height: {SCREEN_HEIGHT}")
@@ -53,8 +57,7 @@ def main():
                 if event.key == pygame.K_q:
                     return False # END PROGRAM
 
-        # TIME AND BACKGROUND
-        play_time_seconds += dt
+        # BACKGROUND
         screen.fill("black")
         player.draw(screen)
 
@@ -63,6 +66,8 @@ def main():
         #
         if not game_over:
             updatable.update(dt)
+            play_time_seconds += dt
+            score += dt * POINTS_PER_SECOND * score_multiplier
 
         for d in drawable: # player and asteroids
             d.draw(screen)
@@ -72,17 +77,15 @@ def main():
         seconds = int(play_time_seconds % 60)
         player_pos_x = player.position.x
         player_pos_y = player.position.y
-        # score = seconds_played * multiplier(s) + other_score * its_multiplier + ...
-        score = (play_time_seconds * TIME_SCORE_MULTIPLIER ) + (ASTEROIDS_SHOT * ASTEROIDS_SCORE_MULTIPLIER)
 
         # SURFACES
         timer_surface = font.render(f"{minutes:02d}:{seconds:02d}", True, "white")
         pos_x_surface = font.render(f"X: {player_pos_x:.0f}", True, "white")
         pos_y_surface = font.render(f"Y: {player_pos_y:.0f}", True, "white")
         game_over_surface = font.render(f"GAME OVER! TIME {minutes:02d}:{seconds:02d} SURVIVED, SCORE: {score:.0f}",
-     True, "white")
+     True, CORAL)
         score_surface = font.render(f"SCORE: {score:.0f}", True, "white")
-        replay_surface = font.render("ENTER to replay, Q to quit.", True, "white")
+        replay_surface = font.render("ENTER to replay, Q to quit.", True, CORAL)
 
         # SHOW TIMER AND POSITION
         screen.blit(timer_surface, (20,20))
@@ -98,8 +101,14 @@ def main():
 
         # HANDLE GAME OVER
         if game_over:
-            screen.blit(game_over_surface, (400, 250))
-            screen.blit(replay_surface, (400, 290))
+            panel = pygame.Rect(0,0,640,130)
+            panel.center = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
+            pygame.draw.rect(screen, DEEP_TEAL, panel)
+            pygame.draw.rect(screen, EMBER, panel, LINE_WIDTH)
+            game_over_rect = game_over_surface.get_rect(center=(panel.centerx, panel.centery - 20))
+            replay_rect = replay_surface.get_rect(center=(panel.centerx, panel.centery + 20))
+            screen.blit(game_over_surface, game_over_rect)
+            screen.blit(replay_surface, replay_rect)
 
         # UPDATE DELTA TIME AND DISPLAY
         pygame.display.flip() #Update the full display Surface to the screen
