@@ -22,3 +22,9 @@ POINTS_PER_ASTEROID = 9.675 # points per asteroid shot
 CORAL = (240, 140, 120)       # game over text
 EMBER = (200, 70, 40)         # panel border
 DEEP_TEAL = (20, 40, 45)      # panel background
+MUTED = (150, 175, 180)       # labels
+
+# GAME OVER PLANEL
+PANEL_WIDTH = 520
+PANEL_HEIGHT = 300
+DIM_ALPHA = 170 # Alpha = opacity. 0 is fully transparent - 255 solid black

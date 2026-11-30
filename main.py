@@ -1,4 +1,5 @@
 import pygame
+from pygame.constants import SRCALPHA
 from game.constants import *
 from game.sprites.player import *
 from game.sprites.asteroid import *
@@ -13,6 +14,10 @@ def main():
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     clock = pygame.time.Clock()
     font = pygame.font.SysFont("roboto", 30)
+    title_font = pygame.font.SysFont("roboto", 72)
+    stat_font = pygame.font.SysFont("roboto", 40)
+    hint_font = pygame.font.SysFont("roboto", 30)
+
     dt = 0.0 # delta time
 
     updatable = pygame.sprite.Group() # holds all objects that can be updated
@@ -42,6 +47,10 @@ def main():
     score = 0.0
     score_multiplier = 1.0
     asteroids_shot = 0
+
+    # DIM LAYER
+    dim_overlay = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), SRCALPHA )
+    dim_overlay.fill((0,0,0,DIM_ALPHA))
 
     print(f"Starting Asteroids with pygame version: {pygame.version.ver}")
     print(f"Screen width: {SCREEN_WIDTH}\nScreen height: {SCREEN_HEIGHT}")
@@ -99,10 +108,7 @@ def main():
         timer_surface = font.render(f"{minutes:02d}:{seconds:02d}", True, "white")
         pos_x_surface = font.render(f"X: {player_pos_x:.0f}", True, "white")
         pos_y_surface = font.render(f"Y: {player_pos_y:.0f}", True, "white")
-        game_over_surface = font.render(f"GAME OVER!", True, CORAL)
-        game_over_time_surface = font.render(f"TIME {minutes:02d}:{seconds:02d} SURVIVED", True, CORAL)
         score_surface = font.render(f"SCORE: {score:.0f}", True, "white")
-        replay_surface = font.render("ENTER to replay, Q to quit.", True, "white")
 
         # SHOW TIMER AND POSITION DURING GAME
         screen.blit(timer_surface, (20,20))
@@ -112,23 +118,47 @@ def main():
 
         # HANDLE GAME OVER
         if game_over:
+            screen.blit(dim_overlay, (0,0))
+
             # Panel + border + background
-            panel = pygame.Rect(0,0,640,130)
+            panel = pygame.Rect(0,0,PANEL_WIDTH ,PANEL_HEIGHT)
             panel.center = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
-            pygame.draw.rect(screen, DEEP_TEAL, panel)
-            pygame.draw.rect(screen, EMBER, panel, LINE_WIDTH)
+            pygame.draw.rect(screen, DEEP_TEAL, panel, border_radius=12)
+            pygame.draw.rect(screen, EMBER, panel, LINE_WIDTH, border_radius=12)
 
-            # Text rects
-            game_over_rect = game_over_surface.get_rect(center=(panel.centerx, panel.centery - 45))
-            time_rect = game_over_time_surface.get_rect(center=(panel.centerx,panel.centery-15))
-            score_rect = score_surface.get_rect(center=(panel.centerx, panel.centery + 15))
-            replay_rect = replay_surface.get_rect(center=(panel.centerx, panel.centery + 45))
+            # Text surfaces: font.render(text, antialias, color)
+            title_surface = title_font.render("GAME OVER", True, CORAL)
+            time_label_surface = stat_font.render("Time", True,MUTED)
+            time_value_surface = stat_font.render(f"{minutes:02d}:{seconds:02d}", True,"white")
+            score_label_surface = stat_font.render("Score", True, MUTED)
+            score_value_surface = stat_font.render(f"{score:.0f}",True,
+            "white")
+            hint_surface = hint_font.render("ENTER to replay, Q to quit", True, "white")
 
-            # Blits : surface + rect => box+text
-            screen.blit(game_over_surface, game_over_rect)
-            screen.blit(game_over_time_surface, time_rect)
-            screen.blit(score_surface, score_rect)
-            screen.blit(replay_surface, replay_rect)
+            # Text rects: positioned from the panel's edges
+            title_rect = title_surface.get_rect(center=(panel.centerx,
+            panel.top + 60))
+
+            time_y = panel.top + 145
+            time_label_rect = time_label_surface.get_rect(midleft=(panel.left + 110,time_y))
+            time_value_rect = time_value_surface.get_rect(midright=(panel.right - 110,time_y))
+
+            score_y = panel.top + 190
+            score_label_rect = score_label_surface.get_rect(midleft=(panel.left + 110, score_y))
+            score_value_rect = score_value_surface.get_rect(midright=(panel.right - 110, score_y))
+
+            hint_rect = hint_surface.get_rect(center=(panel.centerx,
+            panel.bottom - 35))
+
+            # Divider under title: draw.line(surface, color, start_point, end_point, width)
+            pygame.draw.line(screen, EMBER, (panel.left+60, panel.top + 105), (panel.right-60, panel.top+105), LINE_WIDTH)
+            # Blits: surface + rect => text on the panel
+            screen.blit(title_surface, title_rect)
+            screen.blit(time_label_surface, time_label_rect)
+            screen.blit(time_value_surface, time_value_rect)
+            screen.blit(score_label_surface, score_label_rect)
+            screen.blit(score_value_surface, score_value_rect)
+            screen.blit(hint_surface, hint_rect)
 
         # UPDATE DELTA TIME AND DISPLAY
         pygame.display.flip() #Update the full display Surface to the screen
