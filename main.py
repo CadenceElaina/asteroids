@@ -5,6 +5,7 @@ from asteroidfield import *
 from logger import log_state, log_event
 
 import pygame
+import sys
 
 def main():
     # add option to display hitbox or not at menu - log high scores / history locally
@@ -34,7 +35,6 @@ def main():
 
     # GAME META DATA
     play_time_seconds = 0.0
-    game_over = False
     score = 0.0
     score_multiplier = 1.0
     asteroids_shot = 0
@@ -49,13 +49,7 @@ def main():
         for event in pygame.event.get():
             # IF I HIT X BUTTON IN WINDOW
             if event.type == pygame.QUIT:
-                return False
-            # IF GAMES OVER AND WE PRESSED A KEY
-            if game_over and event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_RETURN:
-                    return True # EXIT OUTER FOR LOOP
-                if event.key == pygame.K_q:
-                    return False # END PROGRAM
+                return
 
         # BACKGROUND
         screen.fill("black")
@@ -64,10 +58,16 @@ def main():
         # HANDLE UPDATABLE AND DRAWABLE GROUPS
         #updatable.update(dt) # player (keys), field (spawn timer), asteroids (move)
         #
-        if not game_over:
-            updatable.update(dt)
-            play_time_seconds += dt
-            score += dt * POINTS_PER_SECOND * score_multiplier
+        updatable.update(dt)
+        play_time_seconds += dt
+        score += dt * POINTS_PER_SECOND * score_multiplier
+
+        # HANDLE COLLISIONS: right after the update step, per the assignment
+        for a in asteroids:
+            if player.collides_with(a):
+                log_event("player_hit")
+                print("Game over!")
+                sys.exit()
 
         for d in drawable: # player and asteroids
             d.draw(screen)
@@ -82,33 +82,13 @@ def main():
         timer_surface = font.render(f"{minutes:02d}:{seconds:02d}", True, "white")
         pos_x_surface = font.render(f"X: {player_pos_x:.0f}", True, "white")
         pos_y_surface = font.render(f"Y: {player_pos_y:.0f}", True, "white")
-        game_over_surface = font.render(f"GAME OVER! TIME {minutes:02d}:{seconds:02d} SURVIVED, SCORE: {score:.0f}",
-     True, CORAL)
         score_surface = font.render(f"SCORE: {score:.0f}", True, "white")
-        replay_surface = font.render("ENTER to replay, Q to quit.", True, CORAL)
 
         # SHOW TIMER AND POSITION
         screen.blit(timer_surface, (20,20))
         screen.blit(pos_x_surface, (20,45))
         screen.blit(pos_y_surface, (20,70))
         screen.blit(score_surface, (20,95))
-        # HANDLE COLLISIONS
-        for a in asteroids:
-            if not game_over and player.collides_with(a):
-                log_event("player_hit")
-                game_over = True
-                print("Game over!")
-
-        # HANDLE GAME OVER
-        if game_over:
-            panel = pygame.Rect(0,0,640,130)
-            panel.center = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
-            pygame.draw.rect(screen, DEEP_TEAL, panel)
-            pygame.draw.rect(screen, EMBER, panel, LINE_WIDTH)
-            game_over_rect = game_over_surface.get_rect(center=(panel.centerx, panel.centery - 20))
-            replay_rect = replay_surface.get_rect(center=(panel.centerx, panel.centery + 20))
-            screen.blit(game_over_surface, game_over_rect)
-            screen.blit(replay_surface, replay_rect)
 
         # UPDATE DELTA TIME AND DISPLAY
         pygame.display.flip() #Update the full display Surface to the screen
@@ -119,5 +99,4 @@ def main():
 
 
 if __name__ == "__main__":
-    while main():
-        pass
+    main()
