@@ -1,6 +1,6 @@
-from circleshape import *
-from constants import ASTEROID_MIN_RADIUS, LINE_WIDTH
-from logger import log_event
+from .circleshape import *
+from ..constants import ASTEROID_MIN_RADIUS, LINE_WIDTH
+from ..logger import log_event
 import random
 
 class Asteroid(CircleShape):

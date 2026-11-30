@@ -1,6 +1,6 @@
-from constants import *
-from circleshape import *
-from shot import Shot
+from ..constants import *
+from .circleshape import *
+from .shot import Shot
 
 # key pressed
 # |

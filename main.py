@@ -1,10 +1,10 @@
 import pygame
-from constants import *
-from player import *
-from asteroid import *
-from asteroidfield import *
-from shot import *
-from logger import log_state, log_event
+from game.constants import *
+from game.sprites.player import *
+from game.sprites.asteroid import *
+from game.sprites.asteroidfield import *
+from game.sprites.shot import *
+from game.logger import log_state, log_event
 
 
 def main():
@@ -33,7 +33,7 @@ def main():
     asteroid_field = AsteroidField()
 
     # set a class attribute shared by every AsteroidField
-    # runs __init__ astroidfield.py:37-39
+    # runs __init__ game/sprites/asteroidfield.py:37-39
     # pygame.sprite.Sprite.__init__(self, self.containers)
 
     # GAME META DATA

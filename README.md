@@ -6,20 +6,29 @@ Run it with `uv run main.py`. W and S (or Up and Down) move the ship forward and
 
 ## Files
 
-| file | what it holds |
-|---|---|
-| [main.py](main.py) | sets up the window and sprite groups, runs the game loop, draws the HUD and game over panel |
-| [constants.py](constants.py) | screen size, speeds, radii, spawn rate, shot settings, score rates, colors |
-| [circleshape.py](circleshape.py) | `CircleShape`, the base class every game object inherits from |
-| [player.py](player.py) | `Player`: the triangle ship, turning, moving, and shooting with a cooldown |
-| [shot.py](shot.py) | `Shot`: a small circle fired by the player |
-| [asteroid.py](asteroid.py) | `Asteroid`: a circle moving in a straight line that splits when shot |
-| [asteroidfield.py](asteroidfield.py) | `AsteroidField`: spawns asteroids at the screen edges (course-provided) |
-| [logger.py](logger.py) | course-provided; writes `game_state.jsonl` for the Boot.dev tests (that log is gitignored) |
-| [notes/](notes/) | study notes ([notes.txt](notes/notes.txt), [ideas.md](notes/ideas.md)) |
-| [notes/images/](notes/images/) | diagrams referenced while studying |
+```
+main.py                 entry point: window, sprite groups, game loop, HUD, game over panel
+game/
+├── constants.py        screen size, speeds, radii, spawn rate, shot settings, score rates, colors
+├── logger.py           course-provided; writes game_state.jsonl and game_events.jsonl (gitignored)
+└── sprites/            everything that lives in the sprite groups
+    ├── circleshape.py  CircleShape, the base class every game object inherits from
+    ├── player.py       Player: the triangle ship, turning, moving, shooting with a cooldown
+    ├── shot.py         Shot: a small circle fired by the player
+    ├── asteroid.py     Asteroid: a circle moving in a straight line that splits when shot
+    └── asteroidfield.py  AsteroidField: spawns asteroids at the screen edges (course-provided)
+notes/                  study notes and diagrams (images/ holds the diagrams)
+```
 
-The `.py` files stay at the top level because imports are flat (`from player import *`) and the course tests run `main.py` from this folder.
+| file | link |
+|---|---|
+| entry point | [main.py](main.py) |
+| settings | [game/constants.py](game/constants.py) |
+| logging | [game/logger.py](game/logger.py) |
+| sprites | [circleshape.py](game/sprites/circleshape.py), [player.py](game/sprites/player.py), [shot.py](game/sprites/shot.py), [asteroid.py](game/sprites/asteroid.py), [asteroidfield.py](game/sprites/asteroidfield.py) |
+| notes | [notes.txt](notes/notes.txt), [ideas.md](notes/ideas.md), [images/](notes/images/) |
+
+`main.py` imports from the package (`from game.sprites.player import *`). Inside `game/sprites/`, modules import each other with relative imports: `.shot` means "same folder", `..constants` means "one folder up".
 
 ## How objects reach the game loop
 
